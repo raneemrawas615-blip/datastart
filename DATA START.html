@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DATA START</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{--bg:#EEF4F2;--card:#fff;--ink:#10303A;--mut:#5C7078;--line:#D3E0DC;--pri:#0F5C6B;--pri-ink:#fff;--acc:#F0B429;--bad:#B4412F;--ok:#1E7B4F;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1B20;--card:#12292F;--ink:#E6F1EE;--mut:#9DB5B8;--line:#23424A;--pri:#5CC3D1;--pri-ink:#062329;--bad:#E58A77;--ok:#6FD3A0;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;margin:0;min-height:100vh}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.55rem 1rem;border-radius:10px;font-weight:600;font-size:.9rem;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.btn-pri{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.btn-bad{color:var(--bad);border-color:var(--bad)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.inp{width:100%;padding:.6rem .8rem;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.mut{color:var(--mut)}
+.tag{font-size:.75rem;padding:.1rem .55rem;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.badge{font-size:.75rem;padding:.1rem .6rem;border-radius:99px;font-weight:600;background:var(--acc);color:#10303A}
+.sk{background:linear-gradient(90deg,var(--line) 25%,transparent 50%,var(--line) 75%);background-size:200% 100%;animation:sh 1.3s infinite;border-radius:8px;opacity:.7}
+@keyframes sh{to{background-position:-200% 0}}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:rot .7s linear infinite;display:inline-block}
+@keyframes rot{to{transform:rotate(360deg)}}
+.nav a{padding:.4rem .8rem;border-radius:8px;font-weight:600;cursor:pointer;color:var(--mut)}
+.nav a.on{background:var(--pri);color:var(--pri-ink)}
+.ltr{direction:ltr;unicode-bidi:plaintext}
+@media (prefers-reduced-motion:reduce){.sk,.spin{animation:none}}
+</style>
+</head>
+<body>
+<header class="border-b" style="border-color:var(--line);background:var(--card)">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3 justify-between">
+    <a class="flex items-center gap-2 cursor-pointer" id="logo">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="18" width="6" height="9" rx="1.5" fill="var(--pri)"/><rect x="12" y="11" width="6" height="16" rx="1.5" fill="var(--pri)"/><rect x="21" y="3" width="6" height="24" rx="1.5" fill="var(--acc)"/></svg>
+      <span class="font-bold text-xl ltr">DATA START</span>
+    </a>
+    <nav class="nav flex gap-1 items-center" id="nav"></nav>
+    <div id="who" class="flex items-center gap-2"></div>
+  </div>
+</header>
+<main id="main" class="max-w-6xl mx-auto px-4 py-6"></main>
+<div id="modal"></div>
+<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50"></div>
+
+<script>
+const ADMIN='raneemrawas615@gmail.com';
+const CATS=['SQL','Python','لوحات المعلومات','إحصاء','شهادات','أخرى'];
+const mem={};
+const store={get(k){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return mem[k]??null},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const $=s=>document.querySelector(s);
+
+function seed(){
+  const m=(i,title,description,category,linkUrl,tags,status,likes,d)=>({id:'s'+i,title,description,category,linkUrl,imageUrl:'',tags,status,submittedBy:{name:'فريق DATA START',email:'team@datastart.app',avatar:''},createdAt:new Date(Date.now()-d*864e5).toISOString(),likesCount:likes});
+  return [
+   m(1,'SQLBolt','دروس SQL قصيرة وتفاعلية، تكتب الاستعلام وترى النتيجة مباشرة. بداية ممتازة لمن لم يستخدم قواعد البيانات من قبل.','SQL','https://sqlbolt.com',['مبتدئ','تفاعلي'],'approved',42,30),
+   m(2,'Kaggle Learn','دورات مصغرة مجانية في Python وPandas وتصور البيانات، كل دورة تُنهى في بضع ساعات.','Python','https://www.kaggle.com/learn',['مجاني','Pandas'],'approved',37,28),
+   m(3,'Google Data Analytics Certificate','مسار شهادة متكامل من Google يغطي دورة عمل المحلل من السؤال حتى العرض.','شهادات','https://www.coursera.org/professional-certificates/google-data-analytics',['شهادة','مسار كامل'],'approved',29,25),
+   m(4,'Power BI Guided Learning','مسارات تعلم رسمية من Microsoft لبناء التقارير ولوحات المعلومات خطوة بخطوة.','لوحات المعلومات','https://learn.microsoft.com/training/powerbi/',['Power BI','مجاني'],'approved',24,20),
+   m(5,'Khan Academy: الإحصاء والاحتمالات','شرح مبسط للإحصاء الوصفي والاستدلالي مع تمارين محلولة.','إحصاء','https://www.khanacademy.org/math/statistics-probability',['إحصاء','أساسيات'],'approved',18,15),
+   m(6,'Mode SQL Tutorial','شرح SQL من الأساسي إلى المتقدم مع أمثلة تحليلية واقعية ونوافذ التحليل.','SQL','https://mode.com/sql-tutorial/',['متوسط','تحليلي'],'approved',21,12),
+   m(7,'freeCodeCamp: Data Analysis with Python','منهج مجاني كامل لتحليل البيانات بلغة Python مع مشاريع عملية.','Python','https://www.freecodecamp.org/learn/data-analysis-with-python/',['مشاريع','مجاني'],'approved',15,8),
+   m(8,'Tableau Public Training','فيديوهات تدريبية لبناء لوحات معلومات ونشرها في معرض Tableau العام.','لوحات المعلومات','https://public.tableau.com/app/learn/how-to-videos',['Tableau'],'pending',0,1)
+  ];
+}
+let items=store.get('ds_items');if(!items){items=seed();store.set('ds_items',items)}
+let user=store.get('ds_user');
+let likes=new Set(store.get('ds_likes')||[]);
+const saveItems=()=>store.set('ds_items',items);
+const isAdmin=()=>user&&user.email.toLowerCase()===ADMIN;
+
+/* simulated network with AbortController support */
+const sim={err:false};
+function api(fn,signal,ms=500){
+  return new Promise((res,rej)=>{
+    if(signal&&signal.aborted)return rej(new DOMException('Aborted','AbortError'));
+    const t=setTimeout(()=>{if(sim.err)rej(new Error('network'));else res(fn())},ms);
+    if(signal)signal.addEventListener('abort',()=>{clearTimeout(t);rej(new DOMException('Aborted','AbortError'))});
+  });
+}
+
+let view='home',F={q:'',cat:'',status:'approved'},listState='loading',results=[],ctrl=null,deb=null;
+
+function toast(msg,bad){const t=$('#toast');t.innerHTML=`<div class="card px-4 py-2 shadow-lg font-semibold" style="border-color:${bad?'var(--bad)':'var(--ok)'}">${esc(msg)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',3200)}
+function busy(btn,on,label){if(on){btn.dataset.l=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spin"></span>${label||''}`}else{btn.disabled=false;btn.innerHTML=btn.dataset.l}}
+
+function go(v){
+  if(v==='admin'&&!isAdmin())v='home';
+  if(v==='submit'&&!user){openLogin('submit');return}
+  view=v;if(location.hash.slice(1)!==v)location.hash=v;
+  render();
+}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['home','submit','admin'].includes(h)&&h!==view)go(h)});
+$('#logo').onclick=()=>go('home');
+
+function render(){
+  $('#nav').innerHTML=[['home','الموارد'],['submit','اقترح مورداً'],...(isAdmin()?[['admin','لوحة الإدارة']]:[])].map(([k,l])=>`<a data-v="${k}" class="${view===k?'on':''}">${l}</a>`).join('');
+  $('#nav').querySelectorAll('a').forEach(a=>a.onclick=()=>go(a.dataset.v));
+  $('#who').innerHTML=user?`<span class="text-sm font-semibold">${esc(user.name)}${isAdmin()?' <span class="badge">مدير</span>':''}</span><button class="btn" id="out">خروج</button>`:`<button class="btn btn-pri" id="inb">تسجيل الدخول بواسطة Google</button>`;
+  if(user)$('#out').onclick=()=>{user=null;store.set('ds_user',null);F.status='approved';go('home');toast('تم تسجيل الخروج')};
+  else $('#inb').onclick=()=>openLogin();
+  if(view==='home')renderHome();else if(view==='submit')renderSubmit();else renderAdmin();
+}
+
+/* ---------- Home ---------- */
+function renderHome(){
+  const adm=isAdmin();if(!adm)F.status='approved';
+  $('#main').innerHTML=`
+  <section class="mb-6">
+    <h1 class="text-3xl md:text-4xl font-bold mb-2">ابدأ تعلّم تحليل البيانات من مورد موثوق</h1>
+    <p class="mut max-w-2xl">مكتبة عربية لأفضل الموارد للمبتدئين، ابحث وصفِّ حسب الفئة، واقترح مورداً تعرفه ليراجعه فريق الإدارة.</p>
+  </section>
+  <div class="card p-3 mb-5 flex flex-wrap gap-2 items-center">
+    <input id="q" class="inp" style="flex:2 1 220px" placeholder="ابحث بالاسم أو الوصف أو الوسم" value="${esc(F.q)}" aria-label="بحث">
+    <select id="cat" class="inp" style="flex:1 1 140px" aria-label="الفئة"><option value="">كل الفئات</option>${CATS.map(c=>`<option ${F.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+    ${adm?`<select id="st" class="inp" style="flex:1 1 140px" aria-label="الحالة">${[['approved','معتمد'],['pending','معلّق'],['rejected','مرفوض'],['','الكل']].map(([v,l])=>`<option value="${v}" ${F.status===v?'selected':''}>${l}</option>`).join('')}</select>`:''}
+    <button class="btn" id="exp-csv">تصدير CSV</button><button class="btn" id="exp-json">تصدير JSON</button>
+  </div>
+  <div id="res"></div>
+  <p class="mt-8 text-sm mut"><label><input type="checkbox" id="simerr" ${sim.err?'checked':''}> محاكاة انقطاع الشبكة (لاختبار حالة الخطأ)</label></p>`;
+  $('#q').oninput=e=>{F.q=e.target.value;clearTimeout(deb);deb=setTimeout(load,300)};
+  $('#cat').onchange=e=>{F.cat=e.target.value;load()};
+  if(adm)$('#st').onchange=e=>{F.status=e.target.value;load()};
+  $('#exp-csv').onclick=()=>exportData('csv',results);
+  $('#exp-json').onclick=()=>exportData('json',results);
+  $('#simerr').onchange=e=>{sim.err=e.target.checked;load()};
+  load();
+}
+
+async function load(){
+  if(ctrl)ctrl.abort();
+  ctrl=new AbortController();const mine=ctrl;
+  listState='loading';renderList();
+  const f={...F};if(!isAdmin())f.status='approved';
+  try{
+    const r=await api(()=>items.filter(i=>(!f.status||i.status===f.status)&&(!f.cat||i.category===f.cat)&&(!f.q||(i.title+' '+i.description+' '+i.tags.join(' ')).toLowerCase().includes(f.q.trim().toLowerCase()))),mine.signal,550);
+    results=r;listState=r.length?'success':'empty';
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    listState='error';
+  }
+  if(mine===ctrl)renderList();
+}
+
+function renderList(){
+  const el=$('#res');if(!el)return;
+  if(listState==='loading'){el.innerHTML=`<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${'<div class="card p-4"><div class="sk" style="height:44px;width:44px"></div><div class="sk mt-3" style="height:18px;width:70%"></div><div class="sk mt-3" style="height:12px"></div><div class="sk mt-2" style="height:12px;width:85%"></div><div class="sk mt-4" style="height:32px"></div></div>'.repeat(6)}</div>`;return}
+  if(listState==='error'){el.innerHTML=`<div class="card p-8 text-center"><p class="font-bold mb-1" style="color:var(--bad)">تعذّر الاتصال بالخادم</p><p class="mut mb-4">تحقق من اتصالك بالإنترنت ثم أعد المحاولة.</p><button class="btn btn-pri" id="retry">إعادة المحاولة</button></div>`;$('#retry').onclick=()=>{sim.err=false;const c=$('#simerr');if(c)c.checked=false;load()};return}
+  if(listState==='empty'){el.innerHTML=`<div class="card p-10 text-center"><svg width="64" height="64" viewBox="0 0 64 64" class="mx-auto mb-3" aria-hidden="true"><circle cx="28" cy="28" r="16" fill="none" stroke="var(--mut)" stroke-width="4"/><line x1="40" y1="40" x2="56" y2="56" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/></svg><p class="font-bold mb-1">لا توجد نتائج مطابقة</p><p class="mut mb-4">جرّب كلمة أخرى أو أزل التصفية، أو اقترح المورد الذي تبحث عنه.</p><button class="btn btn-pri" id="goSub">اقترح مورداً</button></div>`;$('#goSub').onclick=()=>go('submit');return}
+  el.innerHTML=`<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${results.map(card).join('')}</div>`;
+  el.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>like(b.dataset.like));
+}
+
+function card(i){
+  const liked=user&&likes.has(user.email+':'+i.id);
+  const stLbl={approved:'معتمد',pending:'معلّق',rejected:'مرفوض'}[i.status];
+  const tile=i.imageUrl?`<img src="${esc(i.imageUrl)}" alt="" class="w-11 h-11 rounded-lg object-cover" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'w-11 h-11 rounded-lg flex items-center justify-center font-bold',style:'background:var(--pri);color:var(--pri-ink)',textContent:'${esc(i.title).slice(0,1)}'}))">`:`<div class="w-11 h-11 rounded-lg flex items-center justify-center font-bold ltr" style="background:var(--pri);color:var(--pri-ink)">${esc(i.title).slice(0,1)}</div>`;
+  return `<article class="card p-4 flex flex-col gap-3">
+    <div class="flex items-start gap-3">${tile}<div class="min-w-0"><h3 class="font-bold leading-snug">${esc(i.title)}</h3><div class="flex gap-1 mt-1 flex-wrap"><span class="tag">${esc(i.category)}</span>${isAdmin()?`<span class="badge">${stLbl}</span>`:''}</div></div></div>
+    <p class="mut text-sm line-clamp-3">${esc(i.description)}</p>
+    <div class="flex flex-wrap gap-1">${i.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>
+    <div class="mt-auto flex items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--line)">
+      <span class="text-xs mut truncate">بواسطة ${esc(i.submittedBy.name)}</span>
+      <div class="flex gap-2"><button class="btn" data-like="${i.id}" aria-label="إعجاب" style="${liked?'border-color:var(--bad);color:var(--bad)':''}">${liked?'♥':'♡'} ${i.likesCount}</button><a class="btn btn-pri" href="${esc(safeUrl(i.linkUrl))}" target="_blank" rel="noopener noreferrer">فتح المورد</a></div>
+    </div></article>`;
+}
+
+function like(id){
+  if(!user){openLogin();return}
+  const it=items.find(x=>x.id===id),k=user.email+':'+id;if(!it)return;
+  if(likes.has(k)){likes.delete(k);it.likesCount=Math.max(0,it.likesCount-1)}else{likes.add(k);it.likesCount++}
+  store.set('ds_likes',[...likes]);saveItems();renderList();
+}
+
+/* ---------- Submit ---------- */
+function renderSubmit(){
+  $('#main').innerHTML=`<div class="max-w-2xl mx-auto"><h1 class="text-2xl font-bold mb-1">اقترح مورداً تعليمياً</h1><p class="mut mb-5">سيظهر المورد للزوار بعد موافقة الإدارة.</p>
+  <form id="f" class="card p-5 grid gap-4" novalidate>
+    <label class="grid gap-1 font-semibold">اسم المورد<input name="title" class="inp" required maxlength="90"></label>
+    <label class="grid gap-1 font-semibold">الوصف<textarea name="description" class="inp" rows="4" required maxlength="400"></textarea></label>
+    <label class="grid gap-1 font-semibold">الرابط<input name="linkUrl" class="inp ltr" type="url" placeholder="https://" required></label>
+    <label class="grid gap-1 font-semibold">الفئة<select name="category" class="inp">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label>
+    <label class="grid gap-1 font-semibold">رابط صورة <span class="mut font-normal text-sm">(اختياري)</span><input name="imageUrl" class="inp ltr" type="url" placeholder="https://"></label>
+    <label class="grid gap-1 font-semibold">الوسوم <span class="mut font-normal text-sm">(افصل بينها بفاصلة)</span><input name="tags" class="inp" placeholder="مبتدئ، مجاني"></label>
+    <p id="err" class="text-sm font-semibold" style="color:var(--bad)"></p>
+    <button class="btn btn-pri" id="sub" type="submit">إرسال للمراجعة</button>
+  </form></div>`;
+  $('#f').onsubmit=async e=>{
+    e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),err=$('#err');
+    if(!d.title.trim()||!d.description.trim())return err.textContent='أدخل اسم المورد ووصفه.';
+    if(!/^https?:\/\//i.test(d.linkUrl))return err.textContent='أدخل رابطاً صحيحاً يبدأ بـ https://';
+    if(d.imageUrl&&!/^https?:\/\//i.test(d.imageUrl))return err.textContent='رابط الصورة غير صحيح.';
+    err.textContent='';const b=$('#sub');busy(b,true,'جارٍ الإرسال');
+    try{
+      await api(()=>{items.unshift({id:'u'+Date.now(),title:d.title.trim(),description:d.description.trim(),category:d.category,linkUrl:d.linkUrl.trim(),imageUrl:(d.imageUrl||'').trim(),tags:d.tags.split(/[,،]/).map(s=>s.trim()).filter(Boolean),status:'pending',submittedBy:{name:user.name,email:user.email,avatar:user.avatar||''},createdAt:new Date().toISOString(),likesCount:0});saveItems()},null,700);
+      $('#main').innerHTML=`<div class="card p-10 text-center max-w-xl mx-auto"><p class="text-xl font-bold mb-2" style="color:var(--ok)">تم الإرسال بنجاح!</p><p class="mut mb-5">طلبك قيد المراجعة من الإدارة.</p><button class="btn btn-pri" id="back">العودة إلى الموارد</button></div>`;$('#back').onclick=()=>go('home');
+    }catch(x){busy(b,false);err.textContent='تعذّر الإرسال، حاول مرة أخرى.'}
+  };
+}
+
+/* ---------- Admin ---------- */
+function renderAdmin(){
+  const ap=items.filter(i=>i.status==='approved').length,pe=items.filter(i=>i.status==='pending'),lk=items.reduce((s,i)=>s+i.likesCount,0);
+  $('#main').innerHTML=`<h1 class="text-2xl font-bold mb-4">لوحة الإدارة</h1>
+  <div class="grid grid-cols-3 gap-3 mb-6">${[['موارد معتمدة',ap],['طلبات معلّقة',pe.length],['إجمالي الإعجابات',lk]].map(([l,n])=>`<div class="card p-4"><div class="text-3xl font-bold">${n}</div><div class="mut text-sm">${l}</div></div>`).join('')}</div>
+  <div class="flex flex-wrap gap-2 mb-6"><button class="btn" id="a-csv">تصدير الكل CSV</button><button class="btn" id="a-json">تصدير الكل JSON</button></div>
+  <h2 class="font-bold mb-3">الطلبات المعلّقة</h2>
+  ${pe.length?`<div class="grid gap-3">${pe.map(i=>`<div class="card p-4 flex flex-wrap items-center gap-3 justify-between"><div class="min-w-0" style="flex:1 1 260px"><div class="font-bold">${esc(i.title)} <span class="tag">${esc(i.category)}</span></div><p class="mut text-sm">${esc(i.description)}</p><p class="text-xs mut mt-1">${esc(i.submittedBy.name)} · <span class="ltr">${esc(i.submittedBy.email)}</span> · <a class="underline ltr" href="${esc(safeUrl(i.linkUrl))}" target="_blank" rel="noopener noreferrer">${esc(i.linkUrl)}</a></p></div><div class="flex gap-2"><button class="btn btn-pri" data-a="approved" data-id="${i.id}">موافقة</button><button class="btn btn-bad" data-a="rejected" data-id="${i.id}">رفض</button></div></div>`).join('')}</div>`:`<div class="card p-8 text-center mut">لا توجد طلبات معلّقة الآن.</div>`}`;
+  $('#a-csv').onclick=()=>exportData('csv',items);$('#a-json').onclick=()=>exportData('json',items);
+  $('#main').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+    const row=b.closest('.card');row.querySelectorAll('button').forEach(x=>x.disabled=true);busy(b,true);
+    try{await api(()=>{const it=items.find(x=>x.id===b.dataset.id);it.status=b.dataset.a;saveItems()},null,600);toast(b.dataset.a==='approved'?'تمت الموافقة وظهر المورد للزوار':'تم رفض الطلب');renderAdmin()}
+    catch(e){toast('تعذّر تنفيذ الإجراء',true);renderAdmin()}
+  });
+}
+
+/* ---------- Export ---------- */
+async function exportData(kind,list){
+  if(!list.length){toast('لا توجد بيانات لتصديرها',true);return}
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  let blob,name;
+  if(kind==='csv'){
+    const H=['id','title','description','category','linkUrl','tags','status','submittedBy','email','createdAt','likesCount'];
+    const rows=list.map(i=>[i.id,i.title,i.description,i.category,i.linkUrl,i.tags.join('|'),i.status,i.submittedBy.name,i.submittedBy.email,i.createdAt,i.likesCount].map(q).join(','));
+    blob=new Blob(['\uFEFF'+H.join(',')+'\r\n'+rows.join('\r\n')],{type:'text/csv;charset=utf-8;'});name='data-start.csv';
+  }else{
+    blob=new Blob([JSON.stringify(list,null,2)],{type:'application/json;charset=utf-8;'});name='data-start.json';
+  }
+  try{
+    const dl=window.claude&&await window.claude.use('downloads');
+    if(dl){await dl.save({filename:name,data:blob})}
+    else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),200)}
+    toast('تم تجهيز الملف')
+  }catch(e){if(e&&e.code==='declined')return;toast('تعذّر حفظ الملف',true)}
+}
+
+/* ---------- Login (Google simulation) ---------- */
+function openLogin(next){
+  $('#modal').innerHTML=`<div class="fixed inset-0 z-40 flex items-center justify-center p-4" style="background:rgba(0,0,0,.5)" id="ov"><div class="card p-5 w-full max-w-sm" role="dialog" aria-modal="true" aria-label="تسجيل الدخول">
+  <h2 class="font-bold text-lg mb-1">تسجيل الدخول بواسطة Google</h2>
+  <p class="mut text-sm mb-4">هذه محاكاة لتسجيل الدخول داخل المعاينة. أدخل اسمك وبريدك للمتابعة.</p>
+  <form id="lf" class="grid gap-3"><input name="name" class="inp" placeholder="الاسم" required><input name="email" type="email" class="inp ltr" placeholder="name@gmail.com" required>
+  <div class="flex gap-2"><button class="btn btn-pri flex-1" type="submit">متابعة</button><button class="btn" type="button" id="cl">إلغاء</button></div></form></div></div>`;
+  const close=()=>$('#modal').innerHTML='';
+  $('#cl').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+  $('#lf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+    user={uid:'u_'+d.email.toLowerCase(),name:d.name.trim(),email:d.email.trim(),avatar:'',role:d.email.trim().toLowerCase()===ADMIN?'admin':'user'};
+    store.set('ds_user',user);close();toast('أهلاً '+user.name);go(next||view)};
+  $('#lf').name.focus();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').innerHTML=''});
+
+const h0=location.hash.slice(1);go(['home','submit','admin'].includes(h0)?h0:'home');
+</script>
+</body>
+</html>
